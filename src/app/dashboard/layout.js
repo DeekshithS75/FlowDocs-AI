@@ -65,7 +65,11 @@ export default async function DashboardLayout({ children }) {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="flex h-16 items-center justify-between border-b bg-white px-6">
-            <OrganizationSwitcher />
+            <OrganizationSwitcher
+              hidePersonal
+              createOrganizationUrl="/create-organization"
+              afterCreateOrganizationUrl="/dashboard"
+            />
 
             <UserButton />
           </header>
