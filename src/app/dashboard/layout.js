@@ -3,9 +3,7 @@ import Link from "next/link";
 import { OrganizationSwitcher, UserButton } from "@clerk/nextjs";
 
 export default async function DashboardLayout({ children }) {
-  const { protect } = await auth();
-
-  await protect();
+  await auth.protect();
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="flex min-h-screen">
