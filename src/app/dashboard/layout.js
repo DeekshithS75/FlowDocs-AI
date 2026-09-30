@@ -1,6 +1,11 @@
+import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
+import { OrganizationSwitcher, UserButton } from "@clerk/nextjs";
 
-export default function DashboardLayout({ children }) {
+export default async function DashboardLayout({ children }) {
+  const { protect } = await auth();
+
+  await protect();
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="flex min-h-screen">
@@ -62,15 +67,9 @@ export default function DashboardLayout({ children }) {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="flex h-16 items-center justify-between border-b bg-white px-6">
-            <div>
-              <p className="text-sm font-medium text-gray-900">Workspace</p>
+            <OrganizationSwitcher />
 
-              <p className="text-xs text-gray-500">Your organization</p>
-            </div>
-
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-200 text-sm font-semibold">
-              U
-            </div>
+            <UserButton />
           </header>
 
           <main className="flex-1 p-6 md:p-8">{children}</main>
