@@ -1,13 +1,165 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  output   = "../generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+enum DocumentType {
+  INVOICE
+  RECEIPT
+  CONTRACT
+  PURCHASE_ORDER
+  OTHER
+}
+
+enum DocumentStatus {
+  RECEIVED
+  PROCESSING
+  EXTRACTED
+  REVIEW
+  APPROVAL
+  APPROVED
+  REJECTED
+  ARCHIVED
+}
+
+enum WorkflowStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AuditAction {
+  CREATED
+  RECEIVED
+  CLASSIFIED
+  EXTRACTED
+  VALIDATED
+  REVIEW_STARTED
+  APPROVAL_REQUESTED
+  APPROVED
+  REJECTED
+  ARCHIVED
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  clerkOrgId String  @unique
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  documents Document[]
+  workflows Workflow[]
+  approvals Approval[]
+  auditLogs AuditLog[]
+}
+
+model Document {
+  id             String         @id @default(cuid())
+  organizationId String
+  name           String
+  originalName   String
+  type           DocumentType   @default(OTHER)
+  status         DocumentStatus @default(RECEIVED)
+  storageUrl     String
+  mimeType       String
+  fileSize       Int?
+  source         String?
+  receivedAt     DateTime       @default(now())
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  extraction   DocumentExtraction?
+  approvals    Approval[]
+  auditLogs    AuditLog[]
+
+  @@index([organizationId])
+  @@index([organizationId, status])
+  @@index([organizationId, type])
+}
+
+model DocumentExtraction {
+  id         String   @id @default(cuid())
+  documentId String   @unique
+  data       Json
+  confidence Float?
+  model      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+}
+
+model Workflow {
+  id             String         @id @default(cuid())
+  organizationId String
+  name           String
+  description    String?
+  status         WorkflowStatus @default(ACTIVE)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  rules        WorkflowRule[]
+
+  @@index([organizationId])
+}
+
+model WorkflowRule {
+  id         String   @id @default(cuid())
+  workflowId String
+  field      String
+  operator   String
+  value      String
+  action     String
+  createdAt  DateTime @default(now())
+
+  workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@index([workflowId])
+}
+
+model Approval {
+  id             String         @id @default(cuid())
+  organizationId String
+  documentId     String
+  status         ApprovalStatus @default(PENDING)
+  requestedBy    String?
+  approvedBy     String?
+  comment        String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  document     Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([organizationId, status])
+  @@index([documentId])
+}
+
+model AuditLog {
+  id             String      @id @default(cuid())
+  organizationId String
+  documentId     String?
+  action         AuditAction
+  actorId        String?
+  metadata       Json?
+  createdAt      DateTime    @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  document     Document?    @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@index([documentId, createdAt])
 }
