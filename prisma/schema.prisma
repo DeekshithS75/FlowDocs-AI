@@ -61,6 +61,9 @@ model Organization {
   workflows Workflow[]
   approvals Approval[]
   auditLogs AuditLog[]
+  companyType   String?
+teamSize      String?
+documentTypes String[] @default([])
 }
 
 model Document {
@@ -163,3 +166,4 @@ model AuditLog {
   @@index([organizationId, createdAt])
   @@index([documentId, createdAt])
 }
+
