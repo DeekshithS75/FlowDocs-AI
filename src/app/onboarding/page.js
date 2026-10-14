@@ -25,12 +25,33 @@ export default function OnboardingPage() {
     });
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
-    console.log("FlowDocs onboarding:", form);
+    setIsSubmitting(true);
+    setError("");
 
-    router.push("/dashboard");
+    try {
+      const response = await fetch("/api/onboarding", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(form),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Onboarding failed.");
+      }
+
+      router.push("/dashboard");
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
