@@ -12,6 +12,9 @@ export default function OnboardingPage() {
     documentTypes: [],
   });
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
   function handleDocumentType(type) {
     setForm((current) => {
       const exists = current.documentTypes.includes(type);
@@ -96,7 +99,6 @@ export default function OnboardingPage() {
               <option value="other">Other</option>
             </select>
           </section>
-
           <section>
             <label className="text-sm font-semibold">
               How large is your team?
@@ -124,7 +126,6 @@ export default function OnboardingPage() {
               ))}
             </div>
           </section>
-
           <section>
             <label className="text-sm font-semibold">
               What documents do you process?
@@ -153,13 +154,14 @@ export default function OnboardingPage() {
               )}
             </div>
           </section>
-
           <button
             type="submit"
-            className="w-full rounded-lg bg-black px-5 py-3 font-medium text-white hover:bg-gray-800"
+            disabled={isSubmitting}
+            className="w-full rounded-lg bg-black px-5 py-3 font-medium text-white hover:bg-gray-800 disabled:opacity-50"
           >
-            Complete setup
+            {isSubmitting ? "Saving..." : "Complete setup"}
           </button>
+          Complete setup
         </form>
       </div>
     </main>
