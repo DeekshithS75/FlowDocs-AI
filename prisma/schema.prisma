@@ -64,6 +64,7 @@ model Organization {
   companyType   String?
 teamSize      String?
 documentTypes String[] @default([])
+gmailConnections GmailConnection[]
 }
 
 model Document {
@@ -165,5 +166,20 @@ model AuditLog {
 
   @@index([organizationId, createdAt])
   @@index([documentId, createdAt])
+}
+
+model GmailConnection {
+  id             String   @id @default(cuid())
+  organizationId String   @unique
+  email          String
+  accessToken    String
+  refreshToken   String
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
 }
 
