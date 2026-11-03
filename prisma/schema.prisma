@@ -90,6 +90,9 @@ model Document {
   @@index([organizationId])
   @@index([organizationId, status])
   @@index([organizationId, type])
+  gmailMessageId    String?
+gmailAttachmentId String?
+@@unique([organizationId, gmailMessageId, gmailAttachmentId])
 }
 
 model DocumentExtraction {
